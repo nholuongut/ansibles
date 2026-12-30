@@ -16,6 +16,8 @@
 
 # Ansible Server Automation
 
+# Ansible Server Automation
+
 ## OBJECTIVE 🎯
 After creating a fresh new VM/VPS/server (and adding a SSH key while doing so)
 I should just be able to run one command on my PC, to have the new remote system
@@ -30,6 +32,7 @@ I've documented the playbooks, usage guide and some info about Ansible below...
 ---
 
 ## JOBS 👔
+```text
 ```text
 ➡️ RECOMMENDED TASKS:
  ⚒️ Essentials:
@@ -76,6 +79,7 @@ I've documented the playbooks, usage guide and some info about Ansible below...
   ├── ☑️ Alerting – Alertmanager for triggering critical notifications
   ├── ☑️ Log rotation - Sets up logrotate for all logs, so they don't get big
   └── ☑️ Monit - Monitors services and restarts them if they fail
+```
 ```
 
 Note about Docker:
@@ -143,6 +147,7 @@ If it's your first time, you can run `python3 scripts/scaffold_inventories.py` t
 Then complete the values in inventories/production/hosts.yml, like this:
 
 ```yaml
+```yaml
 all:
   hosts:
     my-server:
@@ -154,6 +159,7 @@ all:
       ansible_user: alice
       ansible_port: 22
       ansible_python_interpreter: /usr/bin/python3
+```
 ```
 
 ---
