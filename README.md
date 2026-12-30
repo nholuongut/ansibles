@@ -1,4 +1,3 @@
-
 ![](https://i.imgur.com/waxVImv.png)
 ### [View all Roadmaps](https://github.com/nholuongut/all-roadmaps) &nbsp;&middot;&nbsp; [Best Practices](https://github.com/nholuongut/all-roadmaps/blob/main/public/best-practices/) &nbsp;&middot;&nbsp; [Questions](https://www.linkedin.com/in/nholuong/)
 <br/>
@@ -32,57 +31,63 @@ I've documented the playbooks, usage guide and some info about Ansible below...
 ---
 
 ## JOBS 👔
-```text
-```text
-➡️ RECOMMENDED TASKS:
- ⚒️ Essentials:
-  ├── ✅ Apt - Configures repositories and updates packages
-  ├── ✅ Packages - Installs essential packages
-  ├── ✅ User accounts - Creates user(s) and sets permissions
-  ├── ✅ SSH - Configures and hardens SSH access
-  ├── ✅ Timezone - Sets timezone and NTP server
-  ├── ✅ Hostname - Sets hostname and configures hosts
-  ├── ✅ Firewall - Sets UFW rules
-  ├── ✅ Mail - Sets up Postfix (for notification sending)
-  └── ✅ Updates - Enables unattended upgrades
 
-➡️ OPTIONAL TASKS:
- ⚙️ Configs:
-  ├── ☑️ Packages - Installs extra packages, for easier management
-  └── ☑️ Dotfiles - Configures settings for CLI utils and apps
+### RECOMMENDED TASKS
 
- 💾 Backups
-  └── ☑️ Backups - Sets up automated, encrypted, incremental Borg backups
+#### ⚒️ Essentials
 
- 🔑 Access:
-  ├── ☑️ VPN - Sets up and secures Tailscale VPN
-  └── ☑️ Cockpit - Sets up Cockpit for easy management via UI
+- ✅ Apt - Configures repositories and updates packages
+- ✅ Packages - Installs essential packages
+- ✅ User accounts - Creates user(s) and sets permissions
+- ✅ SSH - Configures and hardens SSH access
+- ✅ Timezone - Sets timezone and NTP server
+- ✅ Hostname - Sets hostname and configures hosts
+- ✅ Firewall - Sets UFW rules
+- ✅ Mail - Sets up Postfix (for notification sending)
+- ✅ Updates - Enables unattended upgrades
 
- 🖥️ Apps and Services
-  ├── ☑️ Docker - Installs and configures Docker (if needed)
-  └── ☑️ Proxy - Sets up Caddy (only if not using Docker)
+### OPTIONAL TASKS
 
- 🔒 Security:
-  ├── ☑️ System hardening - Implements some DevSec security baselines
-  ├── ☑️ AppArmor - Sets up profiles for process confinement
-  ├── ☑️ Intrusion detection - Configures Fail2ban to block brute-force
-  ├── ☑️ Integrity monitoring - Sets up and automates OSSEC
-  ├── ☑️ Malware scanning - Sets up daily Maldet scans and reporting
-  └── ☑️ Security audits - Enables daily Lynis audits and reporting
+#### ⚙️ Configs
 
- 📊 Monitoring:
-  ├── ☑️ Log storage – Loki for ingesting and aggregating all logs
-  ├── ☑️ Log shipping – Promtail, ships logs to Loki
-  ├── ☑️ Metrics collection – Node Exporter, exposes metrics for Prometheus
-  ├── ☑️ Metrics storage – Prometheus for storing and querying metrics
-  ├── ☑️ Visualization – Grafana for dashboards from Loki and Prometheus
-  ├── ☑️ Alerting – Alertmanager for triggering critical notifications
-  ├── ☑️ Log rotation - Sets up logrotate for all logs, so they don't get big
-  └── ☑️ Monit - Monitors services and restarts them if they fail
-```
-```
+- ☑️ Packages - Installs extra packages, for easier management
+- ☑️ Dotfiles - Configures settings for CLI utils and apps
 
-Note about Docker:
+#### 💾 Backups
+
+- ☑️ Backups - Sets up automated, encrypted, incremental Borg backups
+
+#### 🔑 Access
+
+- ☑️ VPN - Sets up and secures Tailscale VPN
+- ☑️ Cockpit - Sets up Cockpit for easy management via UI
+
+#### 🖥️ Apps and Services
+
+- ☑️ Docker - Installs and configures Docker (if needed)
+- ☑️ Proxy - Sets up Caddy (only if not using Docker)
+
+#### 🔒 Security
+
+- ☑️ System hardening - Implements some DevSec security baselines
+- ☑️ AppArmor - Sets up profiles for process confinement
+- ☑️ Intrusion detection - Configures Fail2ban to block brute-force
+- ☑️ Integrity monitoring - Sets up and automates OSSEC
+- ☑️ Malware scanning - Sets up daily Maldet scans and reporting
+- ☑️ Security audits - Enables daily Lynis audits and reporting
+
+#### 📊 Monitoring
+
+- ☑️ Log storage – Loki for ingesting and aggregating all logs
+- ☑️ Log shipping – Promtail, ships logs to Loki
+- ☑️ Metrics collection – Node Exporter, exposes metrics for Prometheus
+- ☑️ Metrics storage – Prometheus for storing and querying metrics
+- ☑️ Visualization – Grafana for dashboards from Loki and Prometheus
+- ☑️ Alerting – Alertmanager for triggering critical notifications
+- ☑️ Log rotation - Sets up logrotate for all logs, so they don't get big
+- ☑️ Monit - Monitors services and restarts them if they fail
+
+**Note about Docker:**
 On servers where Docker is used for deploying services, some of the apps above
 can/will be skipped. Such as Caddy, Grafana and Alertmanager
 Because it's better to run them in containers instead of directly on the host.
@@ -91,19 +96,24 @@ For the Docker stacks, see my compose in: https://github.com/Lissy93/dockyard
 ---
 
 ## USAGE 🛠️
-STEP 0: PREREQUISITES
+
+### STEP 0: PREREQUISITES
+
 - Ensure Python (3.8+) and Ansible are installed (2.18+) on your local system
 - Fetch external roles: `ansible-galaxy install -r requirements.yml`
 - Create a new remote server (if u like). And ensure you have SSH access to it
 
-STEP 1: SERVERS
+### STEP 1: SERVERS
+
 - Add servers. Create `inventories/production/hosts.yml`
 
-STEP 2: CONFIGURATION
+### STEP 2: CONFIGURATION
+
 - Add variables to `inventories/production/group_vars/all.yml` or `all.yml` (shared)
 - Keep secret variables in a SOPS-encrypted host_vars file (see below)
 
-STEP 3: RUNNING
+### STEP 3: RUNNING
+
 - Use the commands in the Makefile to execute the playbooks.
   - First run: `make first-apply`
   - Subsequent runs: `make apply`
@@ -147,7 +157,6 @@ If it's your first time, you can run `python3 scripts/scaffold_inventories.py` t
 Then complete the values in inventories/production/hosts.yml, like this:
 
 ```yaml
-```yaml
 all:
   hosts:
     my-server:
@@ -159,7 +168,6 @@ all:
       ansible_user: alice
       ansible_port: 22
       ansible_python_interpreter: /usr/bin/python3
-```
 ```
 
 ---
@@ -224,22 +232,18 @@ The top-level directories are:
 
 This is the structure of my project:
 
-```
+```text
 .
-├── Makefile
-├── README.md
-├── ansible.cfg
-├── git-deploy.sh
-├── inventories
-│   ├── .DS_Store
-│   └── production
-│       ├── .DS_Store
-│       ├── group_vars
-│       │   └── all.yml
-│       ├── host_vars
-│       │   └── AS-dream.sops.yml
-│       └── hosts.yml
-├── playbooks
+├── inventories/
+│   ├── production/
+│   │   ├── group_vars/
+│   │   │   └── all.yml
+│   │   ├── host_vars/
+│   │   │   └── AS-dream.sops.yml
+│   │   ├── .DS_Store
+│   │   └── hosts.yml
+│   └── .DS_Store
+├── playbooks/
 │   ├── access.yml
 │   ├── all.yml
 │   ├── backups.yml
@@ -250,10 +254,9 @@ This is the structure of my project:
 │   ├── pre-checks.yml
 │   ├── security.yml
 │   └── services.yml
-├── plugins
+├── plugins/
 │   └── pretty.py
-├── requirements.yml
-├── roles
+├── roles/
 │   ├── .DS_Store
 │   ├── apparmor
 │   ├── borg
@@ -283,9 +286,14 @@ This is the structure of my project:
 │   ├── timezone
 │   ├── unattended-upgrades
 │   └── users
-└── scripts
-    ├── generate_project_data.py
-    └── scaffold_inventories.py
+├── scripts/
+│   ├── generate_project_data.py
+│   └── scaffold_inventories.py
+├── ansible.cfg
+├── git-deploy.sh
+├── Makefile
+├── README.md
+└── requirements.yml
 ```
 
 ---
@@ -336,7 +344,6 @@ IMPORTANT: Read through the playbooks and roles before running them.
 And make sure you understand what they do, to avoid any surprises!
 
 ---
-
 
 ![](https://i.imgur.com/waxVImv.png)
 # I'm always open to your feedback🚀
