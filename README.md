@@ -14,8 +14,9 @@
 - 📚 Lifelong Learner | Always exploring something new
 - 📫 How to reach me: luongutnho@hotmail.com
 
-OBJECTIVE 🎯
------------
+# Ansible Server Automation
+
+## OBJECTIVE 🎯
 After creating a fresh new VM/VPS/server (and adding a SSH key while doing so)
 I should just be able to run one command on my PC, to have the new remote system
 perfectly setup just how I like it.
@@ -26,10 +27,10 @@ actually usable and ready to go!
 
 I've documented the playbooks, usage guide and some info about Ansible below...
 
-================================================================================
+---
 
-JOBS 👔
--------
+## JOBS 👔
+```text
 ➡️ RECOMMENDED TASKS:
  ⚒️ Essentials:
   ├── ✅ Apt - Configures repositories and updates packages
@@ -51,7 +52,7 @@ JOBS 👔
   └── ☑️ Backups - Sets up automated, encrypted, incremental Borg backups
 
  🔑 Access:
-  ├── ☑️ VPN - Sets up and secures Wireguard VPN
+  ├── ☑️ VPN - Sets up and secures Tailscale VPN
   └── ☑️ Cockpit - Sets up Cockpit for easy management via UI
 
  🖥️ Apps and Services
@@ -68,13 +69,14 @@ JOBS 👔
 
  📊 Monitoring:
   ├── ☑️ Log storage – Loki for ingesting and aggregating all logs
-  ├── ☑️ Log shipping – Grafana Agent, pushes logs and metrics to Loki
-  ├── ☑️ Metrics collection – Grafana Agent, pushing metrics into Prometheus
+  ├── ☑️ Log shipping – Promtail, ships logs to Loki
+  ├── ☑️ Metrics collection – Node Exporter, exposes metrics for Prometheus
   ├── ☑️ Metrics storage – Prometheus for storing and querying metrics
   ├── ☑️ Visualization – Grafana for dashboards from Loki and Prometheus
   ├── ☑️ Alerting – Alertmanager for triggering critical notifications
   ├── ☑️ Log rotation - Sets up logrotate for all logs, so they don't get big
   └── ☑️ Monit - Monitors services and restarts them if they fail
+```
 
 Note about Docker:
 On servers where Docker is used for deploying services, some of the apps above
@@ -82,69 +84,65 @@ can/will be skipped. Such as Caddy, Grafana and Alertmanager
 Because it's better to run them in containers instead of directly on the host.
 For the Docker stacks, see my compose in: https://github.com/Lissy93/dockyard
 
-================================================================================
+---
 
-USAGE 🛠️
---------
+## USAGE 🛠️
 STEP 0: PREREQUISITES
 - Ensure Python (3.8+) and Ansible are installed (2.18+) on your local system
 - Fetch external roles: `ansible-galaxy install -r requirements.yml`
 - Create a new remote server (if u like). And ensure you have SSH access to it
 
 STEP 1: SERVERS
-- Add servers. Create `inventories/remote.yml`
+- Add servers. Create `inventories/production/hosts.yml`
 
 STEP 2: CONFIGURATION
-- Add variables to `inventories/group_vars/remote.yml` or `all.yml` (shared)
+- Add variables to `inventories/production/group_vars/all.yml` or `all.yml` (shared)
 - Keep secret variables in a SOPS-encrypted host_vars file (see below)
 
-STEP 4: RUNNING
+STEP 3: RUNNING
 - Use the commands in the Makefile to execute the playbooks.
-  - First run: `make first-run`
-  - Subsequent runs: `make run`
+  - First run: `make first-apply`
+  - Subsequent runs: `make apply`
 
-================================================================================
+---
 
-COMMANDS 💲
------------
+## COMMANDS 💲
 Basics:
 - `make` - View all available commands and our man page
-- `make run` - Run all playbooks (as normal user with new SSH settings)
+- `make apply` - Run all playbooks (as normal user with new SSH settings)
 - `make <role>` - Run a specific role (e.g. `make ssh`)
 - `make <playbook>` - Run a specific playbook (e.g. `make security`)
 
 Setup:
 - `make install-ansible` - Install Ansible (on host)
 - `make requirements` - Downloads external roles from Ansible Galaxy
-- `make scaffold-hosts` - Creates inventory template (for you to fill in)
-- `make first-run` - First run on a fresh server (as root)
+- `python3 scripts/scaffold_inventories.py` - Creates inventory template (for you to fill in)
+- `make first-apply` - First run on a fresh server (as root)
 
 Other:
 - `make lint` - Run Ansible-lint on all playbooks and roles
-- `make docs` - Generates documentation for roles and playbooks
-- `make test` - Runs all tests on playbooks and hosts
 
 Native Ansible Commands:
 - Run a playbook on specific servers:
-  > ansible-playbook -i inventories/<hosts>.yml playbooks/<playbook>.yml
+  > ansible-playbook -i inventories/production/hosts.yml playbooks/<playbook>.yml
 - Run only roles with a specific tag:
-  > ansible-playbook -i inventories/<hosts>.yml playbooks/<play>.yml --tags <tag>
+  > ansible-playbook -i inventories/production/hosts.yml playbooks/<play>.yml --tags <tag>
 - Run a playbook on a specific server:
-  > ansible-playbook -i inventories/<hosts>.yml playbooks/<play>.yml -l <servers>
+  > ansible-playbook -i inventories/production/hosts.yml playbooks/<play>.yml -l <servers>
 - Do a dry-run, and preview what changes will be made before applying:
-  > ansible-playbook -i inventories/<hosts>.yml playbooks/<play>.yml --check --diff
+  > ansible-playbook -i inventories/production/hosts.yml playbooks/<play>.yml --check --diff
 - Run an ad-hoc command on servers in an inventory:
-  > ansible db -i inventories/<hosts>.yml -m shell -a "<shell command>"
+  > ansible db -i inventories/production/hosts.yml -m shell -a "<shell command>"
 
-================================================================================
+---
 
-ADDING SERVERS 🖥️
------------------
+## ADDING SERVERS 🖥️
 Define your list of hosts (servers to manage) in the inventory file(s).
 The path which ansible looks for hosts in, is specified in ./ansible.cfg
-If it's your first time, you can run `make scaffold-hosts` to create a template
-Then complete the values in .inventories/production/hosts.yml, like this:
+If it's your first time, you can run `python3 scripts/scaffold_inventories.py` to create a template
+Then complete the values in inventories/production/hosts.yml, like this:
 
+```yaml
 all:
   hosts:
     my-server:
@@ -156,14 +154,14 @@ all:
       ansible_user: alice
       ansible_port: 22
       ansible_python_interpreter: /usr/bin/python3
+```
 
-================================================================================
+---
 
-ADDING VARIABLES 🗂️
---------------------
+## ADDING VARIABLES 🗂️
 - Defaults are defined per-role in: ./roles/<role_name>/defaults/main.yml
-- But you can (and should) override in:  ./inventories/group_vars/all.yml
-- Or, set host-specific vars, in:  ./inventories/host_vars/<hostname>.yml
+- But you can (and should) override in:  ./inventories/production/group_vars/all.yml
+- Or, set host-specific vars, in:  ./inventories/production/host_vars/<hostname>.yml
 - Secrets live in the host's vars file and are encrypted with SOPS.
   The plaintext host_vars/<host>.yml is gitignored, and the encrypted
   host_vars/<host>.sops.yml is what we commit.
@@ -174,10 +172,9 @@ ADDING VARIABLES 🗂️
   3. After editing:   make encrypt   (refreshes the .sops.yml to commit)
   Back up that key file, it is the only way to decrypt.
 
-================================================================================
+---
 
-WHAT'S ANSIBLE, AND WHY USE IT? ❓
-----------------------------------
+## WHAT'S ANSIBLE, AND WHY USE IT? ❓
 Ansible is a simple, open source, agentless tool for automating anything.
 Just describe how you want your system to look, and Ansible will ensure
 the state is met.
@@ -200,10 +197,9 @@ Unlike Bash scripts or other alternatives...
 Read the Ansible docs at:
 https://docs.ansible.com/ansible/latest/getting_started/introduction.html
 
-================================================================================
+---
 
-ANSIBLE BASICS 📚
------------------
+## ANSIBLE BASICS 📚
 Terminology:
 - Inventories = Who to configure (a list of hosts/servers)
 - Playbooks = What to do (at a high level, collection of roles)
@@ -222,75 +218,87 @@ The top-level directories are:
 
 This is the structure of my project:
 
+```
 .
-├── ansible.cfg           # Config: inventory paths, plugin dirs, etc
-├── callback_plugins/     # Custom Ansible callback plugins
-│   └── pretty.py         # Emoji & color stdout formatting
-├── inventories/          # Host/group definitions and vars
-│   └── production/       # Remote production inventory
-│       ├── hosts.yml     # Inventory host list
-│       ├── group_vars/   # Variables applied by group
-│       │   └── all.yml   # Variables to be shared by all servers in this group
-│       └── host_vars/    # Per-host variables
-│           └── serv1.yml # Example: Add a file for each of your servers
-├── Makefile              # Shortcut targets for playbook runs
-├── playbooks/            # Playbooks invoking roles by concern
-│   ├── all.yml           # Main "run everything" playbook
-│   ├── access.yml        # VPN & Cockpit setup
-│   ├── backups.yml       # Borg backup tasks
-│   ├── configs.yml       # General configuration tasks
-│   ├── essentials.yml    # Core hardening, compliance, audits
-│   ├── monitoring.yml    # Loki, Prometheus & Grafana setup
-│   ├── security.yml      # Fail2ban, OSSEC, Maldet, Lynis, AppArmor
-│   └── services.yml      # Docker, Caddy proxy, and other services
-├── readme.txt            # Project overview & usage instructions
-├── requirements.yml      # Galaxy roles/collections to install
-└── roles/                # Reusable Ansible roles (one dir per role)
-    ├── apparmor          # AppArmor profile deployment
-    ├── blackbox_exporter # Prometheus Blackbox Exporter
-    ├── borg              # Automated Borg backups
-    ├── cockpit           # Cockpit management UI
-    ├── directories       # Directory structure setup
-    ├── docker            # Docker engine install & config
-    ├── dotfiles          # User dotfiles deployment
-    ├── fail2ban          # Intrusion-detection rules
-    ├── firewall          # UFW firewall configuration
-    ├── geerlingguy.docker# Docker setup, from geerlingguy
-    ├── geerlingguy.pip   # Pip/Python setup, from geerlingguy
-    ├── grafana           # Grafana install, config & provisioning
-    ├── grafana-agent     # Grafana Agent setup & metrics checks
-    ├── hostname          # Hostname & /etc/hosts management
-    ├── installs          # Miscellaneous package installs
-    ├── logrotate         # Logrotate config and templates
-    ├── loki              # Loki log-aggregation setup
-    ├── lynis             # Automated Lynis security audits
-    ├── maldet            # Linux Malware Detect integration
-    ├── monit             # Service monitoring with Monit
-    ├── node_exporter     # Prometheus Node Exporter
-    ├── prometheus        # Prometheus server setup & config
-    ├── ssh               # SSH hardening & key management
-    ├── tailscale         # Tailscale VPN installation
-    ├── timezone          # Timezone & NTP configuration
-    └── users             # User account & permission management
+├── Makefile
+├── README.md
+├── ansible.cfg
+├── git-deploy.sh
+├── inventories
+│   ├── .DS_Store
+│   └── production
+│       ├── .DS_Store
+│       ├── group_vars
+│       │   └── all.yml
+│       ├── host_vars
+│       │   └── AS-dream.sops.yml
+│       └── hosts.yml
+├── playbooks
+│   ├── access.yml
+│   ├── all.yml
+│   ├── backups.yml
+│   ├── configs.yml
+│   ├── essentials.yml
+│   ├── monitoring.yml
+│   ├── post-checks.yml
+│   ├── pre-checks.yml
+│   ├── security.yml
+│   └── services.yml
+├── plugins
+│   └── pretty.py
+├── requirements.yml
+├── roles
+│   ├── .DS_Store
+│   ├── apparmor
+│   ├── borg
+│   ├── cockpit
+│   ├── debloat
+│   ├── directories
+│   ├── docker
+│   ├── dotfiles
+│   ├── fail2ban
+│   ├── firewall
+│   ├── geerlingguy.docker
+│   ├── geerlingguy.pip
+│   ├── grafana
+│   ├── hostname
+│   ├── installs
+│   ├── logrotate
+│   ├── loki
+│   ├── lynis
+│   ├── maldet
+│   ├── monit
+│   ├── node_exporter
+│   ├── prometheus
+│   ├── promtail
+│   ├── ssh
+│   ├── system-tuning
+│   ├── tailscale
+│   ├── timezone
+│   ├── unattended-upgrades
+│   └── users
+└── scripts
+    ├── generate_project_data.py
+    └── scaffold_inventories.py
+```
 
-================================================================================
+---
 
-TROUBLESHOOTING 🫨
-------------------
+## TROUBLESHOOTING 🫨
 1. Ansible requires the locale encoding to be UTF-8; Detected None.
     - Fix: set `export LC_ALL=`
     - Or run `locale -a` to see your locales and set with `LC_ALL='en_US.UTF-8'`
 
 2. Failed to connect to the host via ssh
-    - Ensure you have run `make initial-apply` before running `make apply`
+    - Ensure you have run `make first-apply` before running `make apply`
     - Check the ansible_user and ansible_host variables in your inventory file
     - Check SSH access to the server. Ensure you can SSH in manually.
 
 3. The task includes an option with an undefined variable.. '___' is undefined
-    - Define that variable in `./inventories/group_vars/all.yml` or elsewhere
+    - Define that variable in `./inventories/production/group_vars/all.yml` or elsewhere
 
 4. Unable to encrypt nor hash, passlib must be installed
-    - Install passlin, with: `pip install passlib`
+    - Install passlib, with: `pip install passlib`
 
 5. YAML syntax or Jinja2 template errors
     - Check your YAML syntax with: `yamllint <file>.yml`
@@ -308,10 +316,9 @@ TROUBLESHOOTING 🫨
     - This happens because you have `cowsay` installed 🐮😉
     - Just set: `nocows=1` in your ansible.cfg file
 
-================================================================================
+---
 
-WARNING ⚠️
-----------
+## WARNING ⚠️
 Should you use this? ...Probably not.
 Because it's really easy to create your own Ansible playbooks,
 and they will be better tailored to your specific needs.
@@ -322,11 +329,11 @@ But feel free to use or copy-paste which ever parts you like into your setup �
 IMPORTANT: Read through the playbooks and roles before running them.
 And make sure you understand what they do, to avoid any surprises!
 
-================================================================================
+---
 
 
 ![](https://i.imgur.com/waxVImv.png)
-# I'm are always open to your feedback🚀
+# I'm always open to your feedback🚀
 # **[Contact Me🇻]**
 * [Name: Nho Luong]
 * [Telegram](+84983630781)
